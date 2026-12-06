@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Garden Skills — reel</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: "Fraunces"; src: url(fonts/fraunces-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Nunito"; src: url(fonts/nunito-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Nunito"; src: url(fonts/nunito-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+  @font-face { font-family: "JBMono"; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+  @font-face { font-family: "JBMono"; src: url(fonts/jetbrains-mono-latin-800-normal.woff2) format("woff2"); font-weight: 800; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module" src="./preview.js"></script>
+<script type="module">
+// Garden Skills — direction A "Jardim de papel" (paper-cut). Narration-led; every time comes from timeline.js.
+import { DUR, S, SKILLS, T, SEED_STEP, FLY_STEP, bloomAt } from './timeline.js';
+import { seg, lerp, clamp, ease, win, spring, hash, noise1, stageSize, setupCanvas, loadFonts, rgba } from './motion.js';
+
+const { W, H } = stageSize();
+const ctx = setupCanvas(document.getElementById('c'), W, H);
+const U = Math.min(W, H) / 1080;
+const P = {
+  sky: '#F5F1E4', ink: '#1E3524', petal: '#E8577D', petal2: '#F6A7BC', heart: '#F4C95D',
+  kraft: '#D9BA8C', kraft2: '#C59F6B', card: '#FBF8EE', leaf: '#3E7A45', stem: '#2C5A34',
+  strips: ['#E3ECCF', '#CFE0B4', '#B2CE94', '#8DB676', '#5F9459', '#3B6B42'],
+};
+const TOP = H * 0.255, ROWH = H * 0.105, GROUND = H * 0.70, PX = W * 0.16;
+const sp = (t, t0, o = { freq: 1.6, damp: 0.8 }) => spring(t - t0, o);
+const edgeTop = i => TOP + i * ROWH + ROWH * 0.12;
+const edgeY = (x, y, i) => y + (Math.sin(x / (160 * U) + i * 1.7) * 9 + Math.sin(x / (63 * U) + i) * 4) * U;
+const soilY = (i, off = 0) => i < 5 ? edgeY(PX, edgeTop(i + 1), i + 1) + off : edgeTop(5) + ROWH + off;
+const slotX = j => W * (0.5 + (j - 2.5) * 0.152);
+
+// ── paper helpers ──
+function shadowOn(blur = 16, dx = 6, dy = 9, a = 0.26) { ctx.shadowColor = `rgba(28,40,22,${a})`; ctx.shadowBlur = blur * U; ctx.shadowOffsetX = dx * U; ctx.shadowOffsetY = dy * U; }
+function shadowOff() { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = ctx.shadowOffsetY = 0; }
+function strip(base, color, i, cutEdge = true) {
+  shadowOn(22, 0, -6, 0.22);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(-20, H * 3);
+  for (let x = -20; x <= W + 20; x += 12 * U) ctx.lineTo(x, edgeY(x, base, i));
+  ctx.lineTo(W + 20, H * 3); ctx.closePath(); ctx.fill(); shadowOff();
+  if (!cutEdge) return;
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2 * U; ctx.beginPath();
+  for (let x = -20; x <= W + 20; x += 12 * U) x < -19 ? ctx.moveTo(x, edgeY(x, base, i) + 1.5 * U) : ctx.lineTo(x, edgeY(x, base, i) + 1.5 * U);
+  ctx.stroke();
+}
+function flower(x, y, r, n, rot, shadow = true) {
+  if (r <= 0.5) return;
+  if (shadow) shadowOn(12, 4, 6, 0.24);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  for (let p = 0; p < n; p++) {
+    ctx.rotate(Math.PI * 2 / n); ctx.fillStyle = p % 2 ? P.petal : P.petal2;
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.95, r * 0.52, r * 0.95, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = P.heart; ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.fill();
+  ctx.restore(); if (shadow) shadowOff();
+}
+function plant(x, soil, k, kf, i, t, scaleH = 1) {
+  const sway = Math.sin(t * 1.3 + i) * 4 * U * k;
+  const h = 128 * U * k * scaleH, top = [x + sway + (i % 2 ? 10 : -8) * U, soil - h];
+  shadowOn();
+  ctx.strokeStyle = P.stem; ctx.lineWidth = 11 * U; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, soil); ctx.quadraticCurveTo(x - 22 * U, soil - h * 0.5, top[0], top[1]); ctx.stroke();
+  const kl = clamp(k * 1.4 - 0.2);
+  [[-1, 0.42], [1, 0.6]].forEach(([s, p]) => {
+    ctx.save(); ctx.translate(lerp(x, top[0], p) - 6 * U, soil - h * p); ctx.rotate(s * 0.75 - 0.1); ctx.scale(kl, kl);
+    ctx.fillStyle = P.leaf; ctx.beginPath(); ctx.ellipse(s * 34 * U, 0, 36 * U, 15 * U, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+  shadowOff();
+  flower(top[0], top[1], 28 * U * kf, 5 + (i % 2), t * 0.15 + i);
+  return top;
+}
+function seed(x, y) { ctx.fillStyle = '#7A5B3A'; ctx.beginPath(); ctx.ellipse(x, y - 4 * U, 13 * U, 8 * U, 0, 0, Math.PI * 2); ctx.fill(); }
+function packet(x, yBottom, s, num, open = 0) {      // a kraft seed packet; `open` lifts the flap and slides SKILL.md out
+  const w = 100 * U * s, h = 128 * U * s, x0 = x - w / 2, y0 = yBottom - h;
+  if (open > 0) {                                     // the sheet inside
+    const lift = open * 120 * U * s, sw = w * 0.82, sh = h * 0.9, sx = x - sw / 2, sy = y0 + 8 * U * s - lift;
+    shadowOn(8, 2, 3, 0.18); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(sx, sy, sw, sh); shadowOff();
+    ctx.fillStyle = P.ink; ctx.font = `800 ${15 * U * s}px JBMono`; ctx.textAlign = 'center'; ctx.fillText('SKILL.md', x, sy + 22 * U * s);
+    ctx.fillStyle = 'rgba(30,53,36,0.28)';
+    for (let l = 0; l < 4; l++) ctx.fillRect(sx + 10 * U * s, sy + (34 + l * 11) * U * s, sw * (l === 3 ? 0.45 : 0.78) - 10 * U * s, 4 * U * s);
+  }
+  shadowOn(14, 5, 8, 0.25); ctx.fillStyle = P.kraft; ctx.fillRect(x0, y0, w, h); shadowOff();
+  flower(x, y0 + h * 0.4, 17 * U * s, 5, num, false);
+  ctx.fillStyle = P.ink; ctx.font = `700 ${26 * U * s}px Nunito`; ctx.textAlign = 'center'; ctx.fillText(String(num), x, y0 + h * 0.86);
+  const fk = Math.cos(Math.PI * ease.inOutCubic(clamp(open * 1.6)));   // flap: 1 closed → −1 flipped up
+  ctx.fillStyle = P.kraft2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + w, y0); ctx.lineTo(x, y0 + h * 0.3 * fk); ctx.closePath(); ctx.fill();
+}
+function centered(text, x, y, font, color, alpha = 1) {
+  ctx.globalAlpha = alpha; ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.fillText(text, x, y); ctx.globalAlpha = 1;
+}
+function pill(text, x, y, font, fill, color, s = 1) {
+  ctx.font = font; const tw = ctx.measureText(text).width, pw = tw + 64 * U, ph = 74 * U;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  shadowOn(12, 4, 6, 0.22); ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2); ctx.fill(); shadowOff();
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 2 * U); ctx.textBaseline = 'alphabetic';
+  ctx.restore();
+}
+
+// paper grain, baked once, deterministic
+const grain = (() => {
+  const g = document.createElement('canvas'); g.width = Math.ceil(W / 2); g.height = Math.ceil(H / 2);
+  const c = g.getContext('2d'), img = c.createImageData(g.width, g.height);
+  for (let i = 0; i < g.width * g.height; i++) {
+    const v = hash(i, 7) * 0.7 + noise1(i / 37, 3) * 0.3;
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = 60; img.data[i * 4 + 3] = Math.round(v * 26);
+  }
+  c.putImageData(img, 0, 0); return g;
+})();
+
+// ── scene pieces ──
+const QUESTION = ['Seu agente de IA', 'pode aprender', 'habilidades novas?'];
+function drawQuestion(t) {
+  const out = ease.inCubic(seg(t, T.packet - 0.1, T.packet + 0.45));
+  if (t < T.question || out >= 1) return;
+  QUESTION.forEach((line, li) => {
+    const k = sp(t, T.question + li * 0.28, { freq: 1.8, damp: 0.75 });
+    const y = H * 0.27 + li * 118 * U + (1 - k) * 60 * U - out * 220 * U;
+    centered(line, W / 2, y, `700 ${98 * U}px Fraunces`, li === 2 ? P.petal : P.ink, clamp(k * 1.5) * (1 - out));
+  });
+}
+function packetPose(j, t) {                          // where seed packet j is: on the ground, in the spotlight, or flying to its terrace
+  const tj = T.seeds + j * SEED_STEP;
+  if (t < tj) return null;
+  const kd = sp(t, tj, { freq: 2.4, damp: 0.6 });
+  let x = slotX(j), y = lerp(GROUND - 700 * U, GROUND + 46 * U, kd), s = 1, open = 0, alpha = clamp((t - tj) * 8);
+  if (j === 0) {                                     // the concept: this packet comes forward and opens
+    const m = sp(t, T.packet, { freq: 1.3, damp: 0.85 }) * (1 - sp(t, T.title, { freq: 1.6, damp: 0.85 }));
+    x = lerp(x, W / 2, m); y = lerp(y, H * 0.6, m); s = lerp(1, 3.2, m);
+    open = ease.inOutCubic(seg(t, T.packet + 0.6, T.packet + 1.4)) * (1 - ease.inOutCubic(seg(t, T.title - 0.2, T.title + 0.4)));
+  } else {
+    alpha *= 1 - 0.6 * win(t, T.packet, T.title + 0.3, 0.4, 0.5);
+  }
+  const t0 = T.terraces + 0.35 + j * 0.08, f = ease.inOutCubic(seg(t, t0, t0 + 0.8));
+  if (f >= 1) return null;
+  if (f > 0) { const ty = soilY(j, terraceOff(j, t)); x = lerp(x, PX, f); y = lerp(y, ty, f) - Math.sin(Math.PI * f) * 140 * U; s = lerp(s, 0.28, f); }
+  return { x, y, s, open, alpha, flying: f > 0 };
+}
+const terraceOff = (i, t) => (1 - sp(t, T.terraces + i * 0.12, { freq: 1.4, damp: 0.86 })) * (H - edgeTop(i) + 80 * U);
+const seedArrived = (i, t) => t >= T.terraces + 0.35 + i * 0.08 + 0.8;
+
+function drawGarden(t) {
+  if (t < T.terraces) return;
+  for (let i = 0; i < 6; i++) if (t >= T.terraces + i * 0.12) strip(edgeTop(i) + terraceOff(i, t), P.strips[i], i);
+  for (let i = 0; i < 6; i++) {
+    if (!seedArrived(i, t)) continue;
+    const t0 = S[SKILLS[i].seg][0], k = t >= t0 ? sp(t, t0, { freq: 1.5, damp: 0.82 }) : 0;
+    const soil = soilY(i, terraceOff(i, t)) + 4 * U;
+    if (k < 0.02) { seed(PX, soil); continue; }
+    plant(PX, soil, k, sp(t, bloomAt(i), { freq: 2.2, damp: 0.7 }), i, t);
+    const lk = ease.outCubic(seg(t, t0 + 0.15, t0 + 0.75)), light = i >= 4, tx = W * 0.3, base = edgeTop(i);
+    ctx.globalAlpha = lk; ctx.textAlign = 'left';
+    ctx.fillStyle = light ? P.sky : P.ink; ctx.font = `700 ${42 * U}px Nunito`;
+    ctx.fillText(SKILLS[i].dir, tx, base + ROWH * 0.42 + (1 - lk) * 18 * U);
+    ctx.font = `500 ${33 * U}px Nunito`; ctx.fillStyle = light ? 'rgba(245,241,228,0.85)' : rgba(P.ink, 0.78);
+    ctx.fillText(SKILLS[i].pt, tx, base + ROWH * 0.70 + (1 - lk) * 18 * U);
+    ctx.globalAlpha = 1;
+  }
+}
+const gardenScale = t => lerp(1, 0.6, ease.inOutCubic(seg(t, T.agents - 0.1, T.agents + 0.7)));
+const toScreen = (x, y, sc) => [W / 2 + (x - W / 2) * sc, TOP + (y - TOP) * sc];
+
+const AGENTS = ['Claude Code', 'Cursor', 'Codex', '+ outros'];
+function drawCard(t) {
+  if (t < T.agents) return;
+  const cardY = lerp(H + 40 * U, H * 0.665, sp(t, T.agents, { freq: 1.5, damp: 0.85 }));
+  shadowOn(30, 0, -10, 0.22); ctx.fillStyle = P.card; ctx.beginPath(); ctx.roundRect(36 * U, cardY, W - 72 * U, H, 30 * U); ctx.fill(); shadowOff();
+  const swap = ease.inOutCubic(seg(t, T.folder - 0.1, T.folder + 0.35));
+  centered('Funciona em vários agentes', W / 2, cardY + 0.05 * H, `700 ${46 * U}px Nunito`, P.ink, 1 - swap);
+  centered('É só copiar a pasta', W / 2, cardY + 0.05 * H, `700 ${46 * U}px Nunito`, P.ink, swap);
+  AGENTS.forEach((name, j) => {                      // tags appear across the sentence (sentence-level sync, not per word)
+    const k = sp(t, T.agents + 0.35 + j * 0.3, { freq: 2, damp: 0.65 });
+    if (k <= 0 || swap >= 1) return;
+    const x = W * (j % 2 ? 0.7 : 0.3), y = cardY + H * (j < 2 ? 0.098 : 0.158) + swap * 40 * U;
+    ctx.globalAlpha = 1 - swap;
+    pill(name, x, y, `700 ${42 * U}px Nunito`, j % 2 ? P.petal2 : P.strips[2], P.ink, k);
+    ctx.globalAlpha = 1;
+  });
+  if (t < T.folder) return;
+  // the project folder; the six flowers are COPIED into it (the garden keeps its own)
+  const kf = sp(t, T.folder, { freq: 1.8, damp: 0.75 }), fw = 640 * U, fh = 200 * U, fx = W / 2 - fw / 2, fy = cardY + H * 0.085;
+  ctx.save(); ctx.translate(W / 2, fy + fh); ctx.scale(kf, kf); ctx.translate(-W / 2, -(fy + fh));
+  shadowOn(14, 4, 8, 0.22); ctx.fillStyle = P.kraft2;
+  ctx.beginPath(); ctx.roundRect(fx, fy - 46 * U, 280 * U, 70 * U, 14 * U); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 16 * U); ctx.fill(); shadowOff();
+  ctx.fillStyle = P.ink; ctx.font = `500 ${30 * U}px JBMono`; ctx.textAlign = 'left'; ctx.fillText('seu-projeto/', fx + 24 * U, fy - 2 * U);
+  ctx.restore();
+  const sc = gardenScale(t);
+  for (let i = 0; i < 6; i++) {
+    const arrive = T.folder + 0.6 + i * FLY_STEP, f = ease.inOutCubic(seg(t, arrive - 0.55, arrive));
+    if (f <= 0) continue;
+    const [px, py] = toScreen(PX, soilY(i) - 128 * U, sc), tx = W / 2 + (i - 2.5) * 86 * U + 40 * U, ty = fy + 58 * U;
+    flower(lerp(px, tx, f), lerp(py, ty, f) - Math.sin(Math.PI * f) * 120 * U, lerp(28 * U * sc, 24 * U, f), 5 + (i % 2), t * 0.15 + i);
+  }
+  ctx.save(); ctx.translate(W / 2, fy + fh); ctx.scale(kf, kf); ctx.translate(-W / 2, -(fy + fh));
+  shadowOn(16, 0, -6, 0.2); ctx.fillStyle = P.kraft; ctx.beginPath(); ctx.roundRect(fx - 10 * U, fy + 52 * U, fw + 20 * U, fh - 52 * U, 16 * U); ctx.fill(); shadowOff();
+  centered('.claude/skills/', W / 2, fy + 148 * U, `800 ${46 * U}px JBMono`, P.ink);
+  ctx.restore();
+  if (t < T.badge) return;
+  const kb = sp(t, T.badge, { freq: 2.4, damp: 0.55 }), bs = lerp(1.8, 1, kb);
+  ctx.save(); ctx.translate(W * 0.81, cardY + 10 * U); ctx.rotate(-0.18); ctx.scale(bs, bs); ctx.globalAlpha = clamp(kb * 3);
+  shadowOn(16, 5, 8, 0.28); ctx.fillStyle = P.petal; ctx.beginPath(); ctx.arc(0, 0, 96 * U, 0, Math.PI * 2); ctx.fill(); shadowOff();
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.arc(0, 0, 82 * U, 0, Math.PI * 2); ctx.stroke();
+  centered('GRÁTIS', 0, -22 * U, `700 ${30 * U}px Nunito`, '#FFFFFF'); centered('MIT', 0, 38 * U, `700 ${62 * U}px Fraunces`, '#FFFFFF');
+  ctx.restore();
+}
+
+function drawEnd(t) {
+  if (t < T.endcard) return;
+  const kg = sp(t, T.endcard + 0.25, { freq: 1.2, damp: 0.88 });
+  strip(lerp(H + 60 * U, H * 0.84, kg), P.strips[3], 3);
+  const ks = sp(t, T.endcard + 0.45, { freq: 1.3, damp: 0.85 }), soil = lerp(H + 60 * U, H * 0.84, kg) + 6 * U;
+  const top = plant(W / 2, soil, ks, sp(t, T.endcard + 0.9, { freq: 1.8, damp: 0.6 }), 0, t, 3.4);
+  flower(top[0], top[1], 92 * U * sp(t, T.endcard + 0.9, { freq: 1.8, damp: 0.6 }), 6, t * 0.12, true);
+  const kl = sp(t, T.endcard + 0.6, { freq: 2, damp: 0.7 });
+  pill('github.com/ConardLi/garden-skills', W / 2, H * 0.40, `700 ${40 * U}px Nunito`, P.ink, P.sky, kl);
+  centered('6 skills · licença MIT · grátis', W / 2, H * 0.465, `500 ${40 * U}px Nunito`, rgba(P.ink, 0.8), clamp(seg(t, T.endcard + 0.9, T.endcard + 1.4)));
+}
+
+window.DUR = DUR;
+window.render = t => {
+  ctx.save();
+  ctx.fillStyle = P.sky; ctx.fillRect(0, 0, W, H);
+  const away = ease.inCubic(seg(t, T.endcard, T.endcard + 0.6)) * H * 1.05;   // end card: everything below the title slides away
+  ctx.save(); ctx.translate(0, away);
+  // ground of the opening (covered by the terraces later)
+  if (t < T.terraces + 1.6) strip(lerp(H + 40 * U, GROUND, sp(t, T.ground, { freq: 1.2, damp: 0.85 })), P.strips[1], 1);
+  const poses = [0, 1, 2, 3, 4, 5].map(j => packetPose(j, t));
+  poses.forEach((p, j) => { if (p && j > 0 && !p.flying) { ctx.globalAlpha = p.alpha; packet(p.x, p.y, p.s, j + 1); ctx.globalAlpha = 1; } });
+  if (t >= T.seeds && t < T.terraces) centered('uma coleção com 6 skills', W / 2, H * 0.83, `700 ${48 * U}px Nunito`, P.ink, win(t, T.seeds + 0.4, T.packet + 0.2, 0.4, 0.4));
+  const sc = gardenScale(t);
+  ctx.save(); ctx.translate(W / 2, TOP); ctx.scale(sc, sc); ctx.translate(-W / 2, -TOP); drawGarden(t); ctx.restore();
+  poses.forEach((p, j) => { if (p && (p.flying || j === 0)) { ctx.globalAlpha = p.alpha; packet(p.x, p.y, p.s, j + 1, p.open); ctx.globalAlpha = 1; } });
+  drawCard(t);
+  ctx.restore();
+  drawQuestion(t);
+  const cap = win(t, T.packet + 1.2, T.title + 0.2, 0.4, 0.4);
+  if (cap > 0) {
+    centered('skill = pasta de instruções', W / 2, H * 0.80, `700 ${56 * U}px Nunito`, P.ink, cap);
+    centered('carregada só quando precisa', W / 2, H * 0.845, `500 ${42 * U}px Nunito`, rgba(P.ink, 0.8), cap);
+  }
+  drawEnd(t);
+  if (t >= T.title) {
+    const kt = sp(t, T.title, { freq: 1.7, damp: 0.7 }), s = lerp(1.25, 1, kt);
+    ctx.save(); ctx.translate(W / 2, H * 0.165); ctx.scale(s, s); ctx.globalAlpha = clamp(kt * 1.4);
+    shadowOn(10, 4, 6, 0.18); ctx.fillStyle = P.ink; ctx.textAlign = 'center'; ctx.font = `700 ${118 * U}px Fraunces`; ctx.fillText('Garden Skills', 0, 0); shadowOff();
+    ctx.restore(); ctx.globalAlpha = 1;
+    centered('6 skills · por ConardLi', W / 2, H * 0.205, `500 ${44 * U}px Nunito`, rgba(P.ink, 0.75), clamp(seg(t, T.title + 0.4, T.title + 1.0)));
+  }
+  ctx.globalAlpha = 0.9; ctx.drawImage(grain, 0, 0, W, H); ctx.globalAlpha = 1;
+  ctx.restore();
+};
+await loadFonts(['700 40px Fraunces', '700 40px Nunito', '500 40px Nunito', '500 40px JBMono', '800 40px JBMono']);
+window.READY = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "source": {
+    "type": "user-script",
+    "provenance": "user-provided",
+    "file": "tts/script.json",
+    "sha256": "047b73ac15185a185079605a34ea7beb594bb4bacd9dc07215a96b344c58e940"
+  },
+  "provider": {
+    "id": "custom",
+    "model": "edge",
+    "voice": "pt-BR-AntonioNeural"
+  },
+  "alignment": "tts-segments",
+  "duration": 54.48,
+  "file": "audio/narration.wav",
+  "audioSha256": "2660c8631fb0616203ff0d24a8796b54b1aee659a22452be536514c6652111da",
+  "segments": [
+    {
+      "id": "hook_a",
+      "text": "E se o seu agente de IA pudesse aprender habilidades novas?",
+      "start": 0,
+      "end": 5.256,
+      "file": "audio/narration-cache/4eb21e658c6f38079849543f0908f2e7ffe1ecb18c6d9c81a75de339b406589d.wav"
+    },
+    {
+      "id": "hook_b",
+      "text": "Existe uma coleção pronta com seis delas.",
+      "start": 5.256,
+      "end": 8.76,
+      "file": "audio/narration-cache/c083b2c0101b4abd8abdccbd5c634863e4ae9bba2090e84a20f6b1432e3c440d.wav"
+    },
+    {
+      "id": "concept",
+      "text": "Uma skill é uma pasta de instruções que o agente carrega só quando precisa.",
+      "start": 8.76,
+      "end": 13.584,
+      "file": "audio/narration-cache/e255fb23721a913a84fc241e60fa28cc518c7103449c3c85a48106331e3387c0.wav"
+    },
+    {
+      "id": "repo",
+      "text": "O repositório se chama Garden Skills, do ConardLi.",
+      "start": 13.584,
+      "end": 17.784,
+      "file": "audio/narration-cache/86c864549905998e58d09d30fd232f40bde08020667d686f589fa87f4d5066d3.wav"
+    },
+    {
+      "id": "s1",
+      "text": "Uma cria vídeos animados por código.",
+      "start": 17.784,
+      "end": 20.928,
+      "file": "audio/narration-cache/7c057436dcc53858b7abde24bfd25115db134d04444bf01745f26ae7a36b1bf3.wav"
+    },
+    {
+      "id": "s2",
+      "text": "Outra transforma um texto em apresentação narrada, que parece vídeo.",
+      "start": 20.928,
+      "end": 25.728,
+      "file": "audio/narration-cache/cacb59009fd622c8beea230c4df84c814679aeea2ea4edd8031a7d728bbfd485.wav"
+    },
+    {
+      "id": "s3",
+      "text": "Outra desenha páginas e interfaces.",
+      "start": 25.728,
+      "end": 28.896,
+      "file": "audio/narration-cache/f28410e5f0843d9cc8158c9b74c4b70289a33089d740426f21de08d63594469f.wav"
+    },
+    {
+      "id": "s4",
+      "text": "Outra gera e edita imagens.",
+      "start": 28.896,
+      "end": 31.656,
+      "file": "audio/narration-cache/4a20ce60140c3fd6745633d057af05f7092f575406dad754e13c92261fab161e.wav"
+    },
+    {
+      "id": "s5",
+      "text": "Outra transforma qualquer fonte em um artigo bonito.",
+      "start": 31.656,
+      "end": 35.52,
+      "file": "audio/narration-cache/96d1fa5940ba8c7186f19c9ac3de9a1d4c3d81c0dd1ab9fe51d0ecca32c03c74.wav"
+    },
+    {
+      "id": "s6",
+      "text": "E a última busca respostas na sua base de conhecimento local.",
+      "start": 35.52,
+      "end": 40.128,
+      "file": "audio/narration-cache/2a82ee9a7c2398f14b2fa2f8c3c45a305605e5ee7cd5b219127a11321d736ad2.wav"
+    },
+    {
+      "id": "howto_a",
+      "text": "Funciona no Claude Code, Cursor, Codex e outros.",
+      "start": 40.128,
+      "end": 44.544,
+      "file": "audio/narration-cache/ac601ba23fb134922afdc742d1a57d71d73788ff8bbdd245d9d58ea602fd3b7b.wav"
+    },
+    {
+      "id": "howto_b",
+      "text": "É só copiar a pasta para dentro do seu projeto.",
+      "start": 44.544,
+      "end": 48.24,
+      "file": "audio/narration-cache/b7bf6034ba0c4615feea7d6c51dd3249e50e7785582c925ccb8273a45161f0c4.wav"
+    },
+    {
+      "id": "close_a",
+      "text": "É gratuito, com licença MIT.",
+      "start": 48.24,
+      "end": 51.456,
+      "file": "audio/narration-cache/2654f0443f8b75fdac75ce21ef69a8e12f09ef259ded5205be5dccd1f92b8b35.wav"
+    },
+    {
+      "id": "close_b",
+      "text": "Procure Garden Skills no GitHub.",
+      "start": 51.456,
+      "end": 54.48,
+      "file": "audio/narration-cache/076b69ca69b4f413c364663619497eb706f9deb670704fdf7548f5e5f4ec5a1b.wav"
+    }
+  ],
+  "missing": []
+}

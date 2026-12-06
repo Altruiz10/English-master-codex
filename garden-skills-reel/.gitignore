@@ -1,0 +1,8 @@
+node_modules/
+audio/narration-cache/
+audio/*.wav
+qa/stills/
+qa/directions/
+qa/final/
+qa/text*
+qa/*.json

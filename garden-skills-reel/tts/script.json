@@ -1,0 +1,61 @@
+{
+  "source": "user",
+  "segments": [
+    {
+      "id": "hook_a",
+      "text": "E se o seu agente de IA pudesse aprender habilidades novas?"
+    },
+    {
+      "id": "hook_b",
+      "text": "Existe uma coleção pronta com seis delas."
+    },
+    {
+      "id": "concept",
+      "text": "Uma skill é uma pasta de instruções que o agente carrega só quando precisa."
+    },
+    {
+      "id": "repo",
+      "text": "O repositório se chama Garden Skills, do ConardLi."
+    },
+    {
+      "id": "s1",
+      "text": "Uma cria vídeos animados por código."
+    },
+    {
+      "id": "s2",
+      "text": "Outra transforma um texto em apresentação narrada, que parece vídeo."
+    },
+    {
+      "id": "s3",
+      "text": "Outra desenha páginas e interfaces."
+    },
+    {
+      "id": "s4",
+      "text": "Outra gera e edita imagens."
+    },
+    {
+      "id": "s5",
+      "text": "Outra transforma qualquer fonte em um artigo bonito."
+    },
+    {
+      "id": "s6",
+      "text": "E a última busca respostas na sua base de conhecimento local."
+    },
+    {
+      "id": "howto_a",
+      "text": "Funciona no Claude Code, Cursor, Codex e outros."
+    },
+    {
+      "id": "howto_b",
+      "text": "É só copiar a pasta para dentro do seu projeto."
+    },
+    {
+      "id": "close_a",
+      "text": "É gratuito, com licença MIT."
+    },
+    {
+      "id": "close_b",
+      "text": "Procure Garden Skills no GitHub."
+    }
+  ]
+}

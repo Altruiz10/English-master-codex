@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "duration": 60,
+  "file": "audio/final.wav",
+  "audioSha256": "bbd82434a91c9bf5b41fc873b5f2940b3dac12c064842f557fa9faa3efc0a168",
+  "narration": "enabled",
+  "sources": [
+    {
+      "role": "voice",
+      "source": "ai-from-user-script",
+      "file": "audio/narration.wav",
+      "sha256": "2660c8631fb0616203ff0d24a8796b54b1aee659a22452be536514c6652111da"
+    },
+    {
+      "role": "bgm",
+      "source": "ai",
+      "file": "audio/music.wav",
+      "sha256": "6feb976f49c5ef498af57efbb88108a2c5aad59f55a60e2e4d81dd31305a4eef"
+    },
+    {
+      "role": "sfx",
+      "source": "ai",
+      "file": "audio/sfx.wav",
+      "sha256": "c4f456c98e1f28ee3e02c213def3d0795edfba3761974a788348968b2596ab8d"
+    }
+  ],
+  "gains": {
+    "voice": 1,
+    "bgm": 0.35,
+    "sfx": 0.5
+  },
+  "duckDb": -16,
+  "intervals": [
+    {
+      "start": 0,
+      "end": 54.63
+    }
+  ]
+}
