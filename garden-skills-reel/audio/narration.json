@@ -4,7 +4,7 @@
     "type": "user-script",
     "provenance": "user-provided",
     "file": "tts/script.json",
-    "sha256": "047b73ac15185a185079605a34ea7beb594bb4bacd9dc07215a96b344c58e940"
+    "sha256": "16e4eda9d349cad565181d8995552535183a11aaa5712dd1db33a42cc1a7b674"
   },
   "provider": {
     "id": "custom",
@@ -12,9 +12,9 @@
     "voice": "pt-BR-AntonioNeural"
   },
   "alignment": "tts-segments",
-  "duration": 54.48,
+  "duration": 58.008,
   "file": "audio/narration.wav",
-  "audioSha256": "2660c8631fb0616203ff0d24a8796b54b1aee659a22452be536514c6652111da",
+  "audioSha256": "e27182e886d1e78537f2c88931e3e192ab086f3321a7a7964f1c8afc39fc59bb",
   "segments": [
     {
       "id": "hook_a",
@@ -113,6 +113,13 @@
       "start": 51.456,
       "end": 54.48,
       "file": "audio/narration-cache/076b69ca69b4f413c364663619497eb706f9deb670704fdf7548f5e5f4ec5a1b.wav"
+    },
+    {
+      "id": "mag",
+      "text": "Um conteúdo da revista Oficina de Automação.",
+      "start": 54.48,
+      "end": 58.008,
+      "file": "audio/narration-cache/5c6991cf05caa848b57b37c1d539d1d3da442e6e541c49ee1f6cde033a902f51.wav"
     }
   ],
   "missing": []

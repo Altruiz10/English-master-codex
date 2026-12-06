@@ -1,13 +1,13 @@
 {
   "version": 1,
   "pass": true,
-  "duration": 54.48,
+  "duration": 58.008,
   "alignment": "tts-segments",
   "checks": [
     {
       "name": "duration",
       "pass": true,
-      "detail": "recorded 54.48s; maximum 1200s"
+      "detail": "recorded 58.008s; maximum 1200s"
     },
     {
       "name": "source",
@@ -22,12 +22,12 @@
     {
       "name": "segments",
       "pass": true,
-      "detail": "14 ordered text segments within the audio"
+      "detail": "15 ordered text segments within the audio"
     },
     {
       "name": "audio-duration",
       "pass": true,
-      "detail": "actual 54.48s, recorded 54.48s"
+      "detail": "actual 58.008s, recorded 58.008s"
     },
     {
       "name": "audio-hash",

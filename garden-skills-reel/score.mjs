@@ -36,7 +36,8 @@ export default function score(S) {
   // the motif D–F#–A: stated when the title lands, answered (and resolved up to D) on the end card
   const motif = (t0, notes, g) => notes.forEach((n, i) => kal.add(S.mallet(n, 1.6, { material: 'kalimba', bright: 0.55 }), t0 + i * S.beat(0.5), { gain: g }));
   motif(T.title, [sc(0), sc(2), sc(4)], 0.75);
-  motif(VOICE_END + 0.3, [sc(0), sc(2), sc(4), sc(7)], 0.8);
+  // resolution: a single low D when the voice has finished (the sign-off line is spoken over the soft bed)
+  kal.add(S.mallet('D4', 1.0, { material: 'kalimba', bright: 0.5 }), VOICE_END + 0.1, { gain: 0.8 });
   // a faint room tone keeps silences "paper", not digital
   air.add(S.ambience(DUR, { kind: 'room', amount: 0.5 }), 0);
 }

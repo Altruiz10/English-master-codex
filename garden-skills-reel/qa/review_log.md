@@ -28,3 +28,9 @@
 - Voice: Microsoft Edge read-aloud (pt-BR-AntonioNeural) through the open-source `edge-tts` client — check Microsoft's terms
   before commercial use.
 - Music and SFX: synthesized in code (score.mjs, sfx.mjs). No samples.
+
+## Revisão 2 — fecho com a revista (pedido do usuário)
+- Adicionada a frase narrada "Um conteúdo da revista Oficina de Automação." (segmento `mag`, texto escolhido pelo usuário entre as opções).
+- Cartela final: "um conteúdo da revista / Oficina de Automação" em texto, sem logo (escolha do usuário). Nenhum slogan, site ou logo inventado.
+- Voz: 58,008 s + 1 s de abertura = termina em 59,0 s dentro dos 60 s. Sincronia em nível de frase.
+- Re-verificado: narration check PASS, determinismo PASS, QA técnica do MP4 (ver saída do build).

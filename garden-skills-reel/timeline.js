@@ -10,11 +10,11 @@ const N = {
   hook_a: [0.000, 5.256], hook_b: [5.256, 8.760], concept: [8.760, 13.584], repo: [13.584, 17.784],
   s1: [17.784, 20.928], s2: [20.928, 25.728], s3: [25.728, 28.896], s4: [28.896, 31.656],
   s5: [31.656, 35.520], s6: [35.520, 40.128], howto_a: [40.128, 44.544], howto_b: [44.544, 48.240],
-  close_a: [48.240, 51.456], close_b: [51.456, 54.480],
+  close_a: [48.240, 51.456], close_b: [51.456, 54.480], mag: [54.480, 58.008],
 };
 /** segment id → [start, end] on the video clock */
 export const S = Object.fromEntries(Object.entries(N).map(([k, [a, b]]) => [k, [a + PRE, b + PRE]]));
-export const VOICE_END = S.close_b[1];
+export const VOICE_END = S.mag[1];
 export const DUR = 60;
 
 // The six skills, in narration order (s1..s6). `dir` = real folder name in .claude/skills.
@@ -39,6 +39,7 @@ export const T = {
   folder: S.howto_b[0] + 0.1,         // the project folder appears, the flowers fly into it
   badge: S.close_a[0] + 0.2,          // GRÁTIS · MIT badge stamps on
   endcard: S.close_b[0] + 0.1,        // end card with the link, holds to the end
+  magazine: S.mag[0] + 0.1,           // "Oficina de Automação" appears on the end card with the spoken line
 };
 export const SEED_STEP = 0.34;        // s between seed packets
 export const FLY_STEP = 0.22;         // s between flowers flying into the folder
@@ -62,10 +63,11 @@ export const CUES = [
   ...[0, 1, 2, 3, 4, 5].map(i => ({ t: T.folder + 0.6 + i * FLY_STEP, sfx: 'seed', i })),
   { t: T.badge, sfx: 'stamp' },
   { t: T.endcard, sfx: 'chime' },
+  { t: T.magazine, sfx: 'bloom', i: 5 },
 ];
 
 // QA hints: the end card is a deliberate hold
-export const HOLDS = [[T.endcard + 1.2, DUR]];
+export const HOLDS = [[T.endcard + 1.2, DUR]];   // the end card is a deliberate hold; the magazine line is read over it
 export const DROPS = [];
 
 // beat helpers kept for the score (soft 3/4 waltz feel per the paper-cut sound palette)

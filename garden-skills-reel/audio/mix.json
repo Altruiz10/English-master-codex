@@ -2,26 +2,26 @@
   "version": 1,
   "duration": 60,
   "file": "audio/final.wav",
-  "audioSha256": "bbd82434a91c9bf5b41fc873b5f2940b3dac12c064842f557fa9faa3efc0a168",
+  "audioSha256": "40c16827ae1bc9956e4594510835ea008ddc005543359fc67118fc508ef70404",
   "narration": "enabled",
   "sources": [
     {
       "role": "voice",
       "source": "ai-from-user-script",
       "file": "audio/narration.wav",
-      "sha256": "2660c8631fb0616203ff0d24a8796b54b1aee659a22452be536514c6652111da"
+      "sha256": "e27182e886d1e78537f2c88931e3e192ab086f3321a7a7964f1c8afc39fc59bb"
     },
     {
       "role": "bgm",
       "source": "ai",
       "file": "audio/music.wav",
-      "sha256": "6feb976f49c5ef498af57efbb88108a2c5aad59f55a60e2e4d81dd31305a4eef"
+      "sha256": "82acbd521482b25c34eb37f99263be8f46956b479a64bbbe3a3f537b1bf143eb"
     },
     {
       "role": "sfx",
       "source": "ai",
       "file": "audio/sfx.wav",
-      "sha256": "c4f456c98e1f28ee3e02c213def3d0795edfba3761974a788348968b2596ab8d"
+      "sha256": "7923b8a516297b6e44fbd739493f088593e8dce266f1ea8d43579d5513922682"
     }
   ],
   "gains": {
@@ -33,7 +33,7 @@
   "intervals": [
     {
       "start": 0,
-      "end": 54.63
+      "end": 58.158
     }
   ]
 }
